@@ -1,8 +1,12 @@
 # OpenAPI Screenshot
 
-This repository keeps generated screenshots out of version control by default.
+This repository includes a generated screenshot of the FastAPI OpenAPI UI:
 
-To capture the OpenAPI UI:
+```text
+docs/openapi.png
+```
+
+To refresh the screenshot:
 
 1. Start the service:
 
@@ -16,7 +20,7 @@ To capture the OpenAPI UI:
    http://localhost:8000/docs
    ```
 
-3. Capture a browser screenshot and save it as:
+3. Capture a browser screenshot and replace:
 
    ```text
    docs/openapi.png

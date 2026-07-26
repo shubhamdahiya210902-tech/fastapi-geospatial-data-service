@@ -146,7 +146,9 @@ Copy `.env.example` to `.env` for local overrides.
 
 ## OpenAPI Screenshot
 
-Instructions are in [docs/openapi-screenshot.md](docs/openapi-screenshot.md). To export the OpenAPI JSON:
+![OpenAPI docs screenshot](docs/openapi.png)
+
+Screenshot refresh instructions are in [docs/openapi-screenshot.md](docs/openapi-screenshot.md). To export the OpenAPI JSON:
 
 ```bash
 python scripts/export_openapi.py
