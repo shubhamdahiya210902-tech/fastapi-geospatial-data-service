@@ -1,8 +1,25 @@
 # FastAPI Geospatial Data Service
 
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-async%20REST-009688)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)
+![Tests](https://img.shields.io/badge/tests-pytest-brightgreen)
+![CI](https://img.shields.io/badge/ci-GitHub%20Actions-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 Public-safe backend project demonstrating Python, FastAPI, PostgreSQL, REST API design, Pydantic validation, Docker, and pytest.
 
 The service exposes a small synthetic flight/weather dataset and supports metadata lookup, filtered records, and a simple latitude/longitude distance query. The dataset is intentionally tiny and generated for demonstration only; it does not contain private or proprietary research data.
+
+## Project Highlights
+
+- Async FastAPI service with route, schema, model, service, and database layers.
+- PostgreSQL support through SQLAlchemy 2 async ORM and `asyncpg`.
+- Alembic migration workflow with an initial schema migration.
+- Public-safe synthetic CSV seed data for repeatable demos.
+- Pydantic validation for query parameters and response models.
+- API tests using pytest, httpx, and an isolated SQLite test database.
+- GitHub Actions CI that installs dependencies, runs migrations, tests, compile checks, and OpenAPI export.
 
 ## Tech Stack
 
@@ -89,6 +106,14 @@ Run tests:
 pytest
 ```
 
+Or use the included Makefile:
+
+```bash
+make install
+make test
+make openapi
+```
+
 Run the API locally against PostgreSQL:
 
 ```bash
@@ -138,3 +163,13 @@ python -m pip install -e ".[dev]"
 pytest
 docker compose up --build
 ```
+
+## Continuous Integration
+
+GitHub Actions workflow: `.github/workflows/ci.yml`
+
+The CI job runs on Python 3.11 and 3.12, starts a PostgreSQL service, applies Alembic migrations, runs tests, compiles Python files, and exports the OpenAPI schema.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
