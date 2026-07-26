@@ -10,6 +10,7 @@ The service exposes a small synthetic flight/weather dataset and supports metada
 - FastAPI
 - Pydantic v2
 - SQLAlchemy 2 async ORM
+- Alembic migrations
 - PostgreSQL with `asyncpg`
 - pytest, httpx, SQLite test database
 - Docker and Docker Compose
@@ -59,6 +60,7 @@ flowchart LR
     Routes --> Services["Service Layer<br/>CSV loading, distance calculation"]
     Routes --> ORM["SQLAlchemy Async ORM"]
     ORM --> Postgres["PostgreSQL"]
+    Alembic["Alembic Migrations"] --> Postgres
     Seed["Synthetic CSV Dataset"] --> Services
     Services --> ORM
     Tests["pytest + httpx"] --> FastAPI
@@ -91,10 +93,20 @@ Run the API locally against PostgreSQL:
 
 ```bash
 docker compose up postgres
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
-The app creates the database table and seeds the synthetic CSV on startup when `CREATE_TABLES_ON_STARTUP=true` and `SEED_DATABASE_ON_STARTUP=true`.
+`docker compose up --build` runs `alembic upgrade head` before starting the API. For simple local demos, the app can still create tables on startup when `CREATE_TABLES_ON_STARTUP=true`.
+
+Create a future migration after changing SQLAlchemy models:
+
+```bash
+alembic revision --autogenerate -m "describe schema change"
+alembic upgrade head
+```
+
+The synthetic CSV is seeded on startup when `SEED_DATABASE_ON_STARTUP=true` and the table is empty.
 
 ## Configuration
 

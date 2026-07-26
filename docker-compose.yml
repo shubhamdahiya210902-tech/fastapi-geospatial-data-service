@@ -17,9 +17,12 @@ services:
 
   api:
     build: .
+    command: >
+      sh -c "alembic upgrade head &&
+      uvicorn app.main:app --host 0.0.0.0 --port 8000"
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/geospatial_service
-      CREATE_TABLES_ON_STARTUP: "true"
+      CREATE_TABLES_ON_STARTUP: "false"
       SEED_DATABASE_ON_STARTUP: "true"
     ports:
       - "8000:8000"
