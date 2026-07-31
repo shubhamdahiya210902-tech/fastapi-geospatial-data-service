@@ -1,0 +1,95 @@
+{
+  "dataset_name": "public_benchmark_bts_iem_2026_01_scaled_10gb",
+  "airport": "ATL",
+  "start_at": "2026-01-01T00:00:00+00:00",
+  "end_at": "2079-01-17T23:00:00+00:00",
+  "record_count": 43298125,
+  "returned_rows": 100,
+  "optimized_returned_rows": 100,
+  "iterations": 5,
+  "warmups": 1,
+  "query_limit": 100,
+  "query_offset": 2000000,
+  "baseline": {
+    "summary": {
+      "min_ms": 6753.29,
+      "median_ms": 6863.134,
+      "mean_ms": 7011.517,
+      "p95_ms": 7597.86
+    },
+    "timings_ms": [
+      7597.86,
+      6753.29,
+      7072.554,
+      6863.134,
+      6770.746
+    ],
+    "explain": [
+      "Limit  (cost=305728.89..305744.17 rows=100 width=24) (actual time=7852.818..7853.193 rows=100 loops=1)",
+      "  Buffers: shared hit=82159 read=2702492 written=56",
+      "  ->  Index Scan using ix_flight_weather_records_observed_at on flight_weather_records  (cost=0.44..2220151.80 rows=14523682 width=24) (actual time=0.101..7756.326 rows=2000100 loops=1)",
+      "        Index Cond: ((observed_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (observed_at <= '2079-01-17 23:00:00+00'::timestamp with time zone))",
+      "        Filter: (((dataset_name)::text = 'public_benchmark_bts_iem_2026_01_scaled_10gb'::text) AND ((airport_code)::text = 'ATL'::text))",
+      "        Rows Removed by Filter: 4000957",
+      "        Buffers: shared hit=82159 read=2702492 written=56",
+      "Planning:",
+      "  Buffers: shared hit=78 read=7",
+      "Planning Time: 1.035 ms",
+      "JIT:",
+      "  Functions: 8",
+      "  Options: Inlining false, Optimization false, Expressions true, Deforming true",
+      "  Timing: Generation 0.755 ms, Inlining 0.000 ms, Optimization 0.572 ms, Emission 16.593 ms, Total 17.920 ms",
+      "Execution Time: 7854.058 ms"
+    ]
+  },
+  "optimized": {
+    "summary": {
+      "min_ms": 783.746,
+      "median_ms": 837.927,
+      "mean_ms": 831.88,
+      "p95_ms": 883.601
+    },
+    "timings_ms": [
+      813.155,
+      837.927,
+      783.746,
+      840.969,
+      883.601
+    ],
+    "explain": [
+      "Limit  (cost=1436418.00..1436489.82 rows=100 width=24) (actual time=1234.603..1234.683 rows=100 loops=1)",
+      "  Buffers: shared hit=834332 read=77012 written=25",
+      "  ->  Index Scan using ix_fwr_benchmark_dataset_airport_observed_at on flight_weather_records  (cost=0.56..10673538.03 rows=14861331 width=24) (actual time=1.179..969.303 rows=2000100 loops=1)",
+      "        Index Cond: (((dataset_name)::text = 'public_benchmark_bts_iem_2026_01_scaled_10gb'::text) AND ((airport_code)::text = 'ATL'::text) AND (observed_at >= '2026-01-01 00:00:00+00'::timestamp with time zone) AND (observed_at <= '2079-01-17 23:00:00+00'::timestamp with time zone))",
+      "        Buffers: shared hit=834332 read=77012 written=25",
+      "Planning:",
+      "  Buffers: shared hit=46 read=6",
+      "Planning Time: 2.594 ms",
+      "JIT:",
+      "  Functions: 6",
+      "  Options: Inlining true, Optimization true, Expressions true, Deforming true",
+      "  Timing: Generation 3.636 ms, Inlining 109.498 ms, Optimization 50.242 ms, Emission 50.550 ms, Total 213.926 ms",
+      "Execution Time: 1238.781 ms"
+    ]
+  },
+  "improvement_percent": 87.79,
+  "database": {
+    "table_size_mb": 10666.88,
+    "database_size_mb": 10674.51,
+    "postgres_version": "PostgreSQL 16.14 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "airport_counts": [
+      {
+        "airport_code": "DEN",
+        "records": 15043750
+      },
+      {
+        "airport_code": "ATL",
+        "records": 14603125
+      },
+      {
+        "airport_code": "DFW",
+        "records": 13651250
+      }
+    ]
+  }
+}

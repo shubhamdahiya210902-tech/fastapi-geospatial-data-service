@@ -154,6 +154,39 @@ Screenshot refresh instructions are in [docs/openapi-screenshot.md](docs/openapi
 python scripts/export_openapi.py
 ```
 
+## Public Data Benchmark
+
+The repository includes a reproducible local benchmark pipeline using public BTS Airline On-Time Performance data and Iowa State Environmental Mesonet ASOS/METAR weather exports. Raw downloaded files and processed benchmark CSVs are ignored by Git.
+
+Small benchmark result on local PostgreSQL:
+
+- Dataset: `public_benchmark_bts_iem_2026_01`
+- Scope: January 2026, ATL/DEN/DFW flight rows with airport weather observations
+- Rows loaded: `69,277`
+- PostgreSQL relation size after load (table + indexes): `15.38 MB`
+- Query: dataset-scoped airport/time-window pagination with `LIMIT 100 OFFSET 20000`
+- Baseline: regular single-column indexes
+- Optimized: composite indexes for dataset/airport/time and airport/time access
+- Measured median improvement: `69.89%` (`10.352 ms` to `3.117 ms`)
+
+Full details, query plans and environment notes are in [docs/benchmark-results.md](docs/benchmark-results.md).
+
+10GB-scale benchmark result on local PostgreSQL:
+
+- Dataset: `public_benchmark_bts_iem_2026_01_scaled_10gb`
+- Scope: public BTS/IEM seed data scaled inside PostgreSQL with timestamp shifts and small numeric variations
+- Rows loaded: `43,298,125`
+- PostgreSQL relation size after load (table + indexes): `10,666.88 MB`
+- Database size after load: `10,674.51 MB`
+- Query: dataset-scoped airport/time-window pagination with `LIMIT 100 OFFSET 2000000`
+- Baseline: regular single-column indexes, including broad `observed_at`
+- Optimized: composite indexes for dataset/airport/time and airport/time access
+- Measured median improvement: `87.79%` (`6863.134 ms` to `837.927 ms`)
+
+Full details, query plans and environment notes are in [docs/benchmark-10gb-results.md](docs/benchmark-10gb-results.md).
+
+The 10GB-scale dataset is derived from public seed data, not 10GB of raw downloaded observations. It is valid evidence for large-table PostgreSQL/API benchmarking and index-design behavior.
+
 ## Public-Safe Data Note
 
 `data/sample_flight_weather.csv` is synthetic demonstration data. Airport coordinates are used as recognizable public reference points, while weather and flight values are fabricated for testing and API examples.
@@ -163,7 +196,13 @@ python scripts/export_openapi.py
 ```bash
 python -m pip install -e ".[dev]"
 pytest
-docker compose up --build
+docker compose up -d --build
+python scripts/download_benchmark_data.py --year 2026 --month 1 --airports ATL,DEN,DFW --max-flight-rows 250000
+python scripts/load_benchmark_data.py --csv data/processed/public_benchmark_bts_iem_2026_01.csv --dataset-name public_benchmark_bts_iem_2026_01 --replace
+python scripts/run_query_benchmark.py --dataset-name public_benchmark_bts_iem_2026_01 --airport ATL
+python scripts/scale_benchmark_data.py --source-dataset public_benchmark_bts_iem_2026_01 --target-dataset public_benchmark_bts_iem_2026_01_scaled_10gb --target-table-gb 10.0 --chunk-multiplier 25 --replace
+python scripts/run_query_benchmark.py --dataset-name public_benchmark_bts_iem_2026_01_scaled_10gb --airport ATL --limit 100 --offset 2000000 --iterations 5 --warmups 1 --json-output docs/benchmark-10gb-results.json --markdown-output docs/benchmark-10gb-results.md
+docker compose down
 ```
 
 ## Continuous Integration

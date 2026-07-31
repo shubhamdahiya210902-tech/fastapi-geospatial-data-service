@@ -19,3 +19,7 @@ build/
 postgres_data/
 *.db
 *.sqlite
+
+data/raw/
+data/processed/
+logs/
